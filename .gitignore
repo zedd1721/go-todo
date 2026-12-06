@@ -5,3 +5,5 @@
 .env
 .vscode/
 .idea/
+tmp/
+build-errors.log
