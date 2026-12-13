@@ -7,36 +7,38 @@ import (
 	"strconv"
 	"todo-api/internal/models"
 	"todo-api/internal/services"
+
+	"github.com/gin-gonic/gin"
 )
 
-func GetAllTodos(w http.ResponseWriter, r *http.Request){
+func GetAllTodos(c *gin.Context){
 	todos:= services.GetAllTodos()
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todos)
+	c.JSON(http.StatusOK, todos)
 }
 
-func CreateTodo(w http.ResponseWriter, r *http.Request) {
+func CreateTodo(c *gin.Context) {
 	var req models.CreateTodoRequest
 
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := c.ShouldBindJSON(&req)
 
 	if err != nil {
-		http.Error(w, "Invalid request Body", http.StatusBadRequest)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 
 	todo, err := services.CreateTodo(req.Title)
 
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 
-	w.Header().Set("content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-
-	json.NewEncoder(w).Encode(todo)
+	c.JSON(http.StatusCreated, todo)
 
 }
 

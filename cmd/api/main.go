@@ -4,11 +4,20 @@ import (
 	"log"
 	"net/http"
 	"todo-api/internal/routes"
+
+	"github.com/gin-gonic/gin"
 )
 
 func main(){
-	mux:=http.NewServeMux()
-	routes.RegisterRoutes(mux)
-	log.Println("Server is running on 8080")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	router := gin.Default()
+
+	router.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"message": "Server is healthy",
+		})
+	})
+
+	routes.RegisterRoutes(router)
+
+	log.Fatal(router.Run(":8080"))
 }
