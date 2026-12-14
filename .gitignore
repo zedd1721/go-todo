@@ -7,3 +7,4 @@
 .idea/
 tmp/
 build-errors.log
+/cmd/api/api
