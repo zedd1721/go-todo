@@ -42,71 +42,84 @@ func CreateTodo(c *gin.Context) {
 
 }
 
-func GetTodoByID(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(r.PathValue("id"))
+func GetTodoByID(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
 
 	if err != nil || id<=0 {
-		http.Error(w, "Invalid Id", http.StatusNotFound)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid todo ID",
+		})
 		return
 	}
 
 	todo, err := services.GetTodoByID(id)
 
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusNotFound)
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todo)
+	c.JSON(http.StatusOK, todo)
 }
 
-func UpdateTodo(w http.ResponseWriter, r *http.Request){
-	id, err := strconv.Atoi(r.PathValue("id"))
+func UpdateTodo(c *gin.Context){
+	id, err := strconv.Atoi(c.Param(("id")))
 
 	if err!= nil || id<=0 {
-		http.Error(w, "Invalid Todo Request", http.StatusBadRequest)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid todo ID",
+		})
 		return
 	}
 
 	var req models.UpdateTodoRequest
 
-	err = json.NewDecoder(r.Body).Decode(&req)
+	err = c.ShouldBindJSON(&req)
 
 	if err!= nil {
-		http.Error(w, "Invalid Request", http.StatusBadRequest)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 	todo, err := services.UpdateTodo(id, req)
 
 	if err != nil {
 		if errors.Is(err, services.ErrTodoNotFound) {
-			http.Error(w, err.Error(), http.StatusNotFound)
+			c.JSON(http.StatusNotFound, gin.H{
+				"error": err.Error(),
+			})
 			return
 		}
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(todo)
+	c.JSON(http.StatusOK, todo)
 }
 
-
-func DeleteTodo(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(r.PathValue("id"))
+func DeleteTodo(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
 
 	if err != nil || id<=0 {
-		http.Error(w, "Invalid Todo Id", http.StatusBadRequest)
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid todo ID",
+		})
 		return
 	}
 
 	err = services.DeleteTodo(id)
 
 	if err!=nil {
-		http.Error(w, err.Error(), http.StatusNotFound)
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 
-	w.WriteHeader(http.StatusNoContent)
+	c.Status(http.StatusNoContent)
 }

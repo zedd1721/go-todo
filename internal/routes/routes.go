@@ -7,8 +7,16 @@ import (
 )
 
 func RegisterRoutes(router *gin.Engine) {
-	router.GET("/todos", handlers.GetAllTodos)
-	router.POST("/todos", handlers.CreateTodo)
+	todos := router.Group("/todos")
+	{
+		todos.GET("", handlers.GetAllTodos)
+		todos.POST("", handlers.CreateTodo)
+		todos.GET("/:id", handlers.GetTodoByID)
+		todos.PATCH("/:id", handlers.UpdateTodo)
+		todos.DELETE("/:id", handlers.DeleteTodo)
+	}
+
+	
 
 	// mux.HandleFunc("GET /todos", handlers.GetAllTodos)
 	// mux.HandleFunc("POST /todos", handlers.CreateTodo)
